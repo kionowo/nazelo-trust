@@ -1,0 +1,84 @@
+name: Native Trust composition
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - tests/test_native_composition.py
+      - .github/workflows/native-composition.yml
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Read access to the three engines
+        id: token
+        uses: actions/create-github-app-token@a8d616148505b5069dccd32f177bb87d7f39123b # v2.1.4
+        with:
+          app-id: ${{ secrets.GUARD_APP_ID }}
+          private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kionowo/nazelo
+          path: .engines/nazelo
+          token: ${{ steps.token.outputs.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kionowo/pimatika
+          path: .engines/pimatika
+          token: ${{ steps.token.outputs.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kionowo/litatoli
+          path: .engines/litatoli
+          token: ${{ steps.token.outputs.token }}
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            .engines/litatoli
+            .engines/pimatika
+      - name: Authorize Cargo's private litatoli-core dependency
+        env:
+          ENGINE_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          git config --global url."https://x-access-token:${ENGINE_TOKEN}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+          echo 'CARGO_NET_GIT_FETCH_WITH_CLI=true' >> "$GITHUB_ENV"
+      - name: Build and install the real engines
+        run: |
+          cargo build --release --manifest-path .engines/litatoli/Cargo.toml
+          cargo build --release --manifest-path .engines/pimatika/Cargo.toml
+          python -m pip install .engines/nazelo .engines/pimatika/python .engines/pimatika/integrations/nazelo
+          python -m pip install -e . pytest
+      - name: Configure native binary paths
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          suffix = '.exe' if os.name == 'nt' else ''
+          values = {
+              'NAZELO_NATIVE_ENGINE_ROOT': str(Path('.engines/nazelo').resolve()),
+              'PIMATIKA_CLI': str(Path('.engines/pimatika/target/release/pimatika-cli' + suffix).resolve()),
+              'NAZELO_TRUST_LITATOLI_BINARY': str(Path('.engines/litatoli/target/release/litatoli' + suffix).resolve()),
+          }
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              for key, value in values.items():
+                  stream.write(f'{key}={value}\n')
+          PY
+      - name: Real signed permit and native library, with and without Litatoli
+        run: python -m pytest -v tests/test_native_composition.py

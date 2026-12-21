@@ -1,0 +1,42 @@
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:02:11Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts: []
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: bd6a0c6d5fdc6548836bf3ad7eb444ea0ead8e06a8c90dec4f764860d83892d4
+  ed25519_signature: cc65598ea9906d0a6f408b71d5abfdcfc576f36fabf1e723b7132702b074ce265e49d11a4e689142440ce5ccac744dfc5beac1fd00841cc671a9bc724ae4c70e
+  permit_digest: blake3:067c6ffad008576fcf7194d3efea7779196bb8fa307321cdf2899830d4a44f07
+  signature: 969ca9eb95cf711050fd71e89e89b3db31d2ea7e71d695858b736bd63d57e30b
+  signature_algorithm: blake3-keyed
+  signature_key_id: 079cf2ad43c66014
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+  process:
+    allow_spawn: false
+    default_policy: DENY
+    env_allow:
+    - GREETING
+    observe_spawn: true
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: nazelo-trust-observe

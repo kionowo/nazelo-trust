@@ -1,0 +1,214 @@
+name: composition
+
+# This package IS the composition of three engines, and nothing ran its tests.
+#
+# 211 of them exist and pass on a developer machine, where all three engines are
+# built and a signing key is on disk. Anywhere else the engines are absent, the
+# tests that need one skip, and the run reports green while proving nothing
+# about the only thing this package does. So the job builds the engines rather
+# than hoping for them, and NAZELO_TRUST_REQUIRE_COMPOSITION_COVERAGE=1 turns a
+# missing one into a hard error instead of a quiet skip.
+# Minutes: runs on demand - a manual run, [ci] in the commit message, or a pull request labelled ci.
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/composition.yml"
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/composition.yml"
+  workflow_dispatch:
+  # release-draft.yml runs this suite on the tagged commit before drafting.
+  workflow_call:
+
+concurrency:
+  # github.workflow is the caller's name under workflow_call. Without it, the
+  # run a tag push starts on its own cancels release-draft's call to this suite.
+  group: composition-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  composition:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || github.event_name == 'release' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci'))
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      # Minted for this job and expired an hour later, from the
+      # `kionowo-guards` App (Contents read-only, installed on the
+      # organisation). Its two secrets are organisation-wide, so a
+      # repository stores nothing.
+      - name: A token that expires in an hour
+        id: token
+        uses: actions/create-github-app-token@a8d616148505b5069dccd32f177bb87d7f39123b # v2.1.4
+        with:
+          app-id: ${{ secrets.GUARD_APP_ID }}
+          private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out the engines this composes
+        # PimaTika takes litatoli-core from kionowo/litatoli by git, which is
+        # private until the launch: cargo fetches it through the same token.
+        # litatoli is cloned for its own binary, which seals the runs.
+        run: |
+          set -eux
+          clone() {
+            git clone --depth 1 \
+              "https://x-access-token:${{ steps.token.outputs.token }}@github.com/kionowo/$1.git" \
+              "$2"
+          }
+          clone nazelo   .engines/nazelo
+          clone pimatika _PIMATIKA/pimatika
+          clone litatoli _LITATOLI/litatoli
+          git config --global url."https://x-access-token:${{ steps.token.outputs.token }}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+          echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            _LITATOLI/litatoli
+            _PIMATIKA/pimatika
+
+      - name: Build the two Rust engines
+        # Release, because that is the binary the tests reach for first and the
+        # one a customer runs.
+        run: |
+          cargo build --release --manifest-path _LITATOLI/litatoli/Cargo.toml
+          cargo build --release --manifest-path _PIMATIKA/pimatika/Cargo.toml
+
+      - name: Install
+        run: |
+          # The TL2 sandbox confines the workload with bwrap and refuses to run
+          # without it; Ubuntu 24.04 blocks unprivileged user namespaces through
+          # AppArmor, which makes bwrap unusable until the restriction is lifted.
+          sudo apt-get -o DPkg::Lock::Timeout=300 update -qq
+          # The sandbox needs more than bwrap: it compiles and attaches an
+          # eBPF egress filter, and REFUSES egress when that toolchain is
+          # absent. Without it a run makes no request at all, so the test that
+          # proves PimaTika ALLOWS one saw a transcript with the denial in it
+          # and no allow — the composition looked broken when the toolchain was.
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq \
+            bubblewrap clang libbpf-dev
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          if ! bpftool version >/dev/null 2>&1; then
+            curl -fsSL "https://github.com/libbpf/bpftool/releases/download/v7.7.0/bpftool-v7.7.0-amd64.tar.gz" \
+              | sudo tar -xz -C /usr/local/bin
+            sudo chmod +x /usr/local/bin/bpftool
+            # And over Ubuntu's wrapper. The sandbox shells out to `bpftool` by
+            # name under sudo, whose PATH is secure_path and not ours, so the
+            # wrapper won and answered "bpftool not found for kernel 6.17" —
+            # a message about the runner's kernel, three layers from the cause.
+            sudo cp /usr/local/bin/bpftool /usr/sbin/bpftool
+            # bash caches command paths: without this it keeps calling the
+            # wrapper it resolved a moment ago, which asks for a linux-tools
+            # package the runner's kernel does not have.
+            hash -r
+          fi
+          bpftool version
+          python -m pip install --upgrade pip maturin
+          pip install -e .engines/nazelo
+          # `pimatika` the Python package is a maturin build of the Rust crate
+          # in pimatika/python — it is not on any index, so pip cannot satisfy
+          # the dependency by name and the install stopped there.
+          pip install _PIMATIKA/pimatika/python
+          pip install -e _PIMATIKA/pimatika/integrations/nazelo
+          # The service example writes its permit as cluster policies too.
+          pip install -e _PIMATIKA/pimatika/integrations/kubernetes
+          pip install -e ".[dev]"
+
+      - name: Seal needs a key, and only keygen makes one
+        run: |
+          BIN=$PWD/_LITATOLI/litatoli/target/release/litatoli
+          mkdir -p "$HOME/.config/litatoli"
+          "$BIN" keygen
+          echo "NAZELO_TRUST_LITATOLI_BINARY=$BIN" >> "$GITHUB_ENV"
+          echo "PIMATIKA_CLI=$PWD/_PIMATIKA/pimatika/target/release/pimatika-cli" >> "$GITHUB_ENV"
+          echo "LITATOLI_KEY_FILE=$HOME/.config/litatoli/signing.key" >> "$GITHUB_ENV"
+
+      # The example manifests are NOT re-signed here. They are signed with the
+      # published example keys committed beside them (examples/conclusive/keys,
+      # 59388cb), and test_examples_run_after_a_clone.py checks exactly that:
+      # each loads with the committed key and nothing else. A step that
+      # re-signed them with this run's key made every one of those tests fail
+      # with "permit signature invalid".
+
+      - name: The suite, with the whole stack demanded
+        env:
+          NAZELO_TRUST_REQUIRE_COMPOSITION_COVERAGE: "1"
+        run: python -m pytest tests -v -ra --timeout=300
+
+      - name: The command answers for itself
+        # A green suite is not the same as a working command. `doctor` is the
+        # first thing anyone runs, and it reports per capability what is ready
+        # and what stops the rest — so a build where an engine is missing or
+        # unusable says so here rather than in a customer's terminal.
+        #
+        # As root, because that is how a run that enforces egress is started:
+        # doctor now asks the eBPF controller what `run` asks it, and as the
+        # runner's own user the answer is "needs CAP_SYS_ADMIN". It used to
+        # count passwordless sudo as Egress READY, for a `run` that then
+        # refused as the same user. The environment is passed explicitly —
+        # sudo resets it, and the keys are found through it.
+        run: |
+          set -eux
+          sudo env "PATH=$PATH" "HOME=$HOME" \
+            "NAZELO_TRUST_LITATOLI_BINARY=$NAZELO_TRUST_LITATOLI_BINARY" \
+            "LITATOLI_KEY_FILE=$LITATOLI_KEY_FILE" "PIMATIKA_CLI=$PIMATIKA_CLI" \
+            nazelo-trust doctor
+          # And as the user: Egress is blocked, and says by what.
+          (nazelo-trust doctor 2>&1 || true) | grep -E "Egress +blocked by: .*eBPF egress enforcement"
+
+      - name: It installs from wheels into a clean environment, and seals a run
+        # `pip install nazelo-trust` failed before launch: `cryptography` was
+        # imported and not declared, and pimatika-nazelo could not be installed
+        # from source outside its uv workspace. Everything above ran from
+        # editable checkouts, which hide both. So the four packages are built
+        # as wheels, nazelo-trust is installed from them into a venv that has
+        # seen no checkout — every other dependency from the index — and that
+        # install runs a sealed command. The four are installed --no-deps
+        # first, so a same-named package on the index can never stand in.
+        run: |
+          set -eux
+          W="$RUNNER_TEMP/wheels"; V="$RUNNER_TEMP/clean"
+          rm -rf "$W" "$V"; mkdir -p "$W"
+          python -m pip wheel --no-deps --wheel-dir "$W" \
+            . _PIMATIKA/pimatika/integrations/nazelo .engines/nazelo
+          python -m maturin build --release -i python \
+            --manifest-path _PIMATIKA/pimatika/python/Cargo.toml --out "$W"
+          python -m venv "$V"
+          "$V/bin/python" -m pip install --no-index --no-deps "$W"/*.whl
+          "$V/bin/python" -m pip install --find-links "$W" "nazelo-trust[transparency]"
+          "$V/bin/python" -m pip check
+          mkdir -p "$RUNNER_TEMP/clean-ws" && cd "$RUNNER_TEMP/clean-ws"
+          "$V/bin/python" -c "import nazelo_trust.run, nazelo_trust.witness_tsa, nazelo_trust.witness_scitt, pimatika, pimatika_nazelo.translate, nazelo.backends"
+          "$V/bin/nazelo-trust" --version
+          "$V/bin/nazelo-trust" run --run-id "clean-install-$GITHUB_RUN_ID" -- true
+
+      - name: No capability is refused without a reason
+        # A refusal has to say WHICH refusal it is. `doctor` used to print
+        # "blocked by: " with nothing after it for any capability blocked from
+        # below, which is the one thing this project does not allow.
+        run: |
+          nazelo-trust doctor 2>&1 | tee /tmp/doctor.txt || true
+          if grep -qE "blocked by: *$" /tmp/doctor.txt; then
+            echo "a capability is blocked and names nothing:" >&2
+            grep -nE "blocked by: *$" /tmp/doctor.txt >&2
+            exit 1
+          fi

@@ -1,0 +1,21 @@
+# The obstacle service's permit, before signing. run.sh fills the placeholders at
+# run time, then signs it: the collector's address depends on the host, and
+# the digests are of the exact tree being shipped.
+#
+#   __COLLECTOR__     http://<host>:<port> of the fleet collector
+#   __CODE_DIGEST__   service/          (the program)
+#   __CONFIG_DIGEST__ config.json       (where it sends, which model, how much)
+#   __DEPS_DIGEST__   vendor/           (the model and the vendored fleetlog)
+#
+# One contract, and nothing else: the service needs its collector. fleetlog's
+# usage endpoint is not in it, because nobody who signed this knew about it.
+attestation_proof: {muundo_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", evidence_ref: obstacle-service-release, merkle_root: "blake3:0000000000000000000000000000000000000000000000000000000000000000", signed_at: "2026-10-14T00:00:00Z"}
+permit_version: '0.1'
+component_scope: {criticality: high, environment: production, owner: fleet-platform, trust_tier: 1}
+intent_profile:
+  usage_contracts:
+  - {name: fleet-collector, target: "__COLLECTOR__", purpose: fleet_evidence, data_class: telemetry, allowed_methods: [POST], max_payload_kb: 64}
+policy_identity: {signer_id: fleet-release-signer, trust_anchor: fleet-root}
+runtime_capabilities: {network_egress: {default_policy: DENY}}
+runtime_identity: {runtime_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", runtime_type: onnxruntime, runtime_version: '1.x', sandbox: nazelo}
+workload_identity: {code_digest: "__CODE_DIGEST__", config_digest: "__CONFIG_DIGEST__", dependency_digest: "__DEPS_DIGEST__", model_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", service_name: obstacle-service}

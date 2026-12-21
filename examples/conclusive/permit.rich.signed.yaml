@@ -1,0 +1,45 @@
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:02:11Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - POST
+    body_schema: '{"type":"object","required":["amount"]}'
+    data_class: public
+    max_payload_kb: 64
+    max_rate_per_min: 30
+    name: to-api
+    purpose: submit
+    target: https://api.example.com
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: bd6a0c6d5fdc6548836bf3ad7eb444ea0ead8e06a8c90dec4f764860d83892d4
+  ed25519_signature: 9719ecd2d197e167f1c071b949d02aa609cbea1ba12691c34d3d40feeac09ac1eee15bd0f69aea9303853dc98efb7824b211fa1fe7f0b08e9b873c2a0bcb1304
+  permit_digest: blake3:57bd3c7fe5bfe7c2b92ef772d14930b9caf0fa962deefb99c906caba73542d33
+  signature: 368f0c1f8ca305a81c9b04302327834e48535e80cdf541f3387f5a2cc8bbc4f0
+  signature_algorithm: blake3-keyed
+  signature_key_id: 079cf2ad43c66014
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: rich

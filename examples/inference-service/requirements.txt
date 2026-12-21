@@ -1,0 +1,5 @@
+# What the service imports beyond the standard library. Installed into the
+# release's vendor/site at build time, so their bytes are part of the
+# dependency digest the permit signs: a different numpy is a different release.
+numpy==2.5.1
+onnxruntime==1.28.0

@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.pytest_cache/
+.venv/
+
+# NaZelo Trust run artifacts (evidence is written per-run, not committed)
+.nazelo-trust/
+.zpl-trust/
+.litatoli/
+
+
+# E2E run workspaces and their durable head receipts (per-run, not committed)
+examples/conclusive/.run/
+examples/ci/.run/
+examples/inference-service/.run/
+examples/inference-service/.site-cache/
+.pytest-ci-ws/
+.pytest-service-ws/
+# The chains the example runners seal, beside their workspaces (never in one).
+*.evidence/
+*.head
+# ...except the one published beside the sample chain. A chain without the head
+# it was sealed against verifies only that it agrees with ITSELF — which a chain
+# forged end to end also does. The head is what makes the sample checkable, so
+# it is the one receipt that ships.
+!examples/conclusive/sample-chain.head
+
+# ad-hoc governance validation workspaces
+.procgov_run/
+
+# root-owned eBPF conclusive run artifacts
+.run_sg/
+.run_sg.head
+.sg_kernel/
+.sg_att/
+.ebpf_probe/
+
+# root-owned L7 conclusive artifacts
+.run_l7/
+.l7_run/
+.jaq_tel/
+.ebpf_regr/
+.sec_run/
+.eat_run/
+.jaq_live/
+.otlp_run/
+
+# wrangler writes a deploy cache here. Not source.
+.wrangler/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# graft's local wiring (`graft init`) — regenerable, and not distributed.
+/.ignore
+/.mcp.json
+/.claude/settings.json
+/.claude/settings.local.json
+/.claude/helpers/
+/.claude/skills/graft/

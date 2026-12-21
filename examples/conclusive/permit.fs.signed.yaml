@@ -1,0 +1,53 @@
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:02:11Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - CONNECT
+    - GET
+    data_class: public
+    max_payload_kb: 64
+    name: probe-example
+    purpose: conclusive-network-probe
+    target: https://example.com
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: bd6a0c6d5fdc6548836bf3ad7eb444ea0ead8e06a8c90dec4f764860d83892d4
+  ed25519_signature: 6038495cffd49fd2252efa6a93c7c983f516530cec7abf03ec711941f7c96bbf7e70e551a10e0d69c38f3ae7b755919bac25fc5326f0820652c3ddd7136b450f
+  permit_digest: blake3:1ed103f21199c9f3519813c29a295c07b04c2b9e0d7084bed651d4fa919616da
+  signature: cc3f8033fa33c6c022b41f44097570bf537b0f0987ca47b07ae036f9dba8e963
+  signature_algorithm: blake3-keyed
+  signature_key_id: 079cf2ad43c66014
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  filesystem:
+    default_policy: DENY
+    read:
+    - class: public
+      path: /workspace/in
+    write:
+    - class: public
+      max_kb: 1024
+      path: /workspace/out
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: nazelo-trust-conclusive

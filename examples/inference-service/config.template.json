@@ -1,0 +1,7 @@
+{
+  "collector_url": "__COLLECTOR__/ingest",
+  "model": "vendor/model.onnx",
+  "inputs": "inputs/readings.jsonl",
+  "batch_size": 16,
+  "timeout_s": 10
+}

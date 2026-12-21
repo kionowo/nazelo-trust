@@ -1,0 +1,55 @@
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:02:11Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - GET
+    data_class: public
+    max_payload_kb: 64
+    name: to-api
+    purpose: call-api
+    target: https://example.com
+  - allowed_methods:
+    - GET
+    data_class: public
+    max_payload_kb: 64
+    name: to-analytics
+    purpose: call-analytics
+    target: https://example.org
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: bd6a0c6d5fdc6548836bf3ad7eb444ea0ead8e06a8c90dec4f764860d83892d4
+  ed25519_signature: 4f6688f5855d77614f319e4bb574e0d57dcf2a95aa3e9e58367f92837a5d00e4cd15bc8acf291c959f0b4959acefb6ca4e80bf5b1d361410d7724015b1fab305
+  permit_digest: blake3:73200439a9f3fb067167a72be599ce55b8d0e5272c206bdb90f14414c6d35672
+  signature: 84f60e805c8559e6cf146b91a56b3e33ad386bb6da92bfde4d8102b2e415d193
+  signature_algorithm: blake3-keyed
+  signature_key_id: 079cf2ad43c66014
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+  service_graph:
+    edges:
+    - from: web
+      target: https://example.com
+      to: api
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:2e3d5d4049eed340fe4ee30147dc8104ef14299f0cc87395fb02fd04a5addec0
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: web

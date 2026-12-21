@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nazelo-trust"
+version = "0.1.0"
+description = "Run critical software through the trust stack — naZelo execution, PimaTika policy, Litatoli evidence — sealed by default, correlated by one run_id."
+readme = "README.md"
+# What the whole stack runs on, which is the narrowest of its parts: nazelo
+# and pimatika-nazelo both declare >=3.12,<3.13 (every workflow runs 3.12, and
+# nothing tests another). pimatika's binding builds for 3.11 to 3.13, so it is
+# not what limits this. Widen it when nazelo and pimatika-nazelo do, not before:
+# an install the resolver accepts and an import that then fails is the worse
+# outcome.
+requires-python = ">=3.12,<3.13"
+license = { text = "BUSL-1.1" }
+authors = [{ name = "Kionowo" }]
+keywords = ["sandbox", "policy", "evidence", "attestation", "supply-chain", "trust"]
+
+# Everything imported directly, declared directly — not left to arrive
+# through another package's dependencies. `cryptography` was imported by the
+# witnesses and the run and declared only for the tests, so a plain
+# `pip install nazelo-trust` worked only because nazelo happened to need it.
+dependencies = [
+    "nazelo>=0.1.0",            # isolation + the Litatoli recorder seam
+    "pimatika>=0.1.0",          # the policy brick: permit-driven egress decisions
+    "pimatika-nazelo>=0.1.0",   # the VERIFIED permit->naZelo projection (host+port+transport)
+    "pyyaml>=6",                # to read the permit's usage-contracts for projection
+    "click>=8.1",
+    "cryptography>=42.0",       # witness receipts, the action-gate probe
+    "blake3>=0.4",              # the sealed runtime-config digest (posture)
+]
+
+[project.optional-dependencies]
+# Wire formats for the standards-track transparency anchors. Core witnesses
+# (FileWitness, Rekor JSON) need none of this; SCITT (COSE/CBOR) and TSA
+# (RFC 3161 CMS) import them lazily and fail with a clear message if absent.
+transparency = [
+    "cbor2>=5",       # COSE_Sign1 / CBOR for SCITT receipts
+    "asn1crypto>=1.5", # RFC 3161 TimeStampToken (CMS) for the TSA witness
+]
+
+# What the tests need, which nothing declared. `pip install -e ".[dev]"` on an
+# extra that did not exist installed the package and said nothing about it, so
+# the suite failed later on "No module named pytest" — one build and three
+# steps away from the cause.
+dev = [
+    "pytest>=7.4",
+    "pytest-timeout>=2.3",
+    # Imported by the tests directly, and by nazelo's action gate underneath.
+    "cryptography>=42.0",
+    # A permit is YAML.
+    "pyyaml>=6.0",
+    # The witness tests read CBOR and ASN.1 timestamps. Declared here as well
+    # as above so a plain dev install runs the WHOLE suite rather than most of
+    # it and skipping the rest.
+    "cbor2>=5",
+    "asn1crypto>=1.5",
+]
+
+[project.scripts]
+nazelo-trust = "nazelo_trust.cli:trust_main"        # naZelo + PimaTika + Litatoli
+
+[project.urls]
+Homepage = "https://nazelo.dev"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nazelo_trust"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
