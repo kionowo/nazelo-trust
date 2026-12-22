@@ -1,0 +1,117 @@
+name: Release draft
+
+# Tag-triggered. Drafts the GitHub release once the whole composition suite has
+# passed on the tagged commit — including its step that builds the four wheels
+# of the stack, installs nazelo-trust from them into a clean environment and
+# seals a run with that install. Publishing the draft is a person's act.
+#
+# The release carries nazelo-trust's wheel and sdist only. pimatika-nazelo's
+# wheel ships with PimaTika's release and goes to PyPI from there; a second
+# build here had the same contents but different bytes, so it failed the
+# other release's SHA256SUMS. nazelo's and pimatika's wheels come with their
+# own releases too (docs/INSTALL.md, "From release wheels").
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      build_only:
+        description: 'Build and test, without drafting a release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The suite, the clean install from wheels and a sealed run, on this commit.
+  composition:
+    uses: ./.github/workflows/composition.yml
+    secrets: inherit
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: nazelo-trust's wheel and sdist
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist .
+          python -m twine check --strict dist/*
+          ls -l dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+
+  # Before anything is built: the tag names a version, that version is the
+  # one pyproject.toml declares, and docs/RELEASE-NOTES-<version>.md exists. A tag
+  # v0.1.1 over a pyproject.toml still at 0.1.0 would ship binaries that call
+  # themselves 0.1.0; a missing notes file would draft the release with
+  # another version's notes. Either fails here, in seconds, and nothing is
+  # drafted.
+  notes:
+    if: ${{ !inputs.build_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      path: ${{ steps.notes.outputs.path }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+
+      - name: The version's own release notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          declared=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)
+          [ "$version" = "$declared" ] || {
+            echo "::error::tag $TAG, but pyproject.toml declares version $declared"; exit 1; }
+          path="docs/RELEASE-NOTES-$version.md"
+          [ -s "$path" ] || {
+            echo "::error::$path is missing or empty: write the release notes for $version before tagging"; exit 1; }
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "notes: $path"
+
+  release:
+    needs: [composition, build, notes]
+    if: ${{ !inputs.build_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: SHA256SUMS
+        run: (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: dist/*
+          draft: true
+          generate_release_notes: false
+          body_path: ${{ needs.notes.outputs.path }}

@@ -1,0 +1,25 @@
+# Dependabot — the GitHub Actions this repository runs.
+#
+# The actions are pinned to a commit SHA, which is what makes a workflow
+# reproducible and what stops a compromised tag from running here. A pin with
+# nobody to move it is a version frozen for ever, so this is the other half of
+# that decision: Dependabot opens one grouped pull request a month with the
+# new SHAs, and security updates arrive immediately whatever the schedule.
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "chore(actions)"
+    groups:
+      # One pull request for all of them, not five.
+      actions:
+        patterns:
+          - "*"

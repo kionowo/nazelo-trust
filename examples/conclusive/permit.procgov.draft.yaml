@@ -1,0 +1,36 @@
+permit_version: '0.1'
+runtime_identity:
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+workload_identity:
+  service_name: nazelo-trust-procgov
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+component_scope:
+  owner: nazelo-trust
+  environment: test
+  criticality: high
+  trust_tier: 1
+intent_profile:
+  usage_contracts: []
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+  process:
+    default_policy: DENY
+    allow_spawn: false
+    allowed_binaries: []
+    env_allow:
+    - GREETING
+policy_identity:
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-08-18T00:00:00Z

@@ -1,0 +1,71 @@
+{
+  "overall_ok": true,
+  "specs": [
+    {
+      "id": "verify-chain:1",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:2",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:3",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:4",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:5",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:6",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:7",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:8",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:9",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:10",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:11",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:12",
+      "ok": true
+    },
+    {
+      "id": "verify-chain:head",
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "distinct_pubkeys": 1,
+    "ed25519_signed": 12,
+    "head": "429f07d650e1c191aeb735bc1d471a7c36ab1e994b807d19a4ad5a0fa18d943e",
+    "head_authenticated": true,
+    "head_pinned": true,
+    "positions_bound": true,
+    "proves": "chain integrity AND signer identity, AND that no entry was removed from the end (head pinned)",
+    "signed": 12,
+    "suite": "blake3-keyed",
+    "total_entries": 12,
+    "trust_mode": "pinned-leaf",
+    "unbound_seqs": []
+  }
+}

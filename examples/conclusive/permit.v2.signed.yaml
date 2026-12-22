@@ -1,0 +1,78 @@
+attestation_proof:
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:02:11Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - CONNECT
+    - GET
+    data_class: public
+    max_payload_kb: 64
+    name: probe-example
+    purpose: conclusive-network-probe
+    target: https://example.com
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: bd6a0c6d5fdc6548836bf3ad7eb444ea0ead8e06a8c90dec4f764860d83892d4
+  ed25519_signature: b719fabd42b972b28974768379ff212c4d1e25cab44badce4b7ecf30aac0ee59419a7a40c5b5ef4b4cd1566de6926aad1a13ba3d6204ccf9e5523660a1517b04
+  permit_digest: blake3:6684c7ec76e72b095efe2c892a3ab9fa7774320deecd342900394dddc896be77
+  signature: ea0229bc1bdd34f21f1559905812602b29b638591b482a04997bd5e0bec3d014
+  signature_algorithm: blake3-keyed
+  signature_key_id: 079cf2ad43c66014
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  action_contracts:
+    allowed:
+    - action_class: tool.search
+      hitl: false
+      purpose: research
+    - action_class: memory.write
+      hitl: true
+    default_policy: DENY
+  filesystem:
+    default_policy: DENY
+    read:
+    - class: public
+      path: /workspace/in
+    write:
+    - class: public
+      max_kb: 1024
+      path: /workspace/out
+  network_egress:
+    default_policy: DENY
+  process:
+    allow_spawn: true
+    allowed_binaries:
+    - /usr/bin/python3
+    default_policy: DENY
+    env_allow:
+    - PATH
+    - HOME
+  secrets:
+    allowed_refs:
+    - vault://app/token
+    default_policy: DENY
+  service_graph:
+    edges:
+    - from: web
+      target: https://api.example.com
+      to: api
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: nazelo-trust-conclusive

@@ -1,0 +1,17 @@
+# Deterministic-test permit TEMPLATE. __TARGET__ is replaced with the local
+# server's URL and the file is signed at test time (pimatika sign-permit). No
+# internet, no DNS: the allowed target is a local server, the denied one is
+# dropped by the eBPF filter before it leaves the host.
+# __CODE_DIGEST__ is the digest of probe.py, filled in at test time: the run
+# compares it with the probe before it starts. The other *_digest fields are
+# all-zero placeholders.
+attestation_proof: {muundo_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", evidence_ref: nazelo-ci, merkle_root: "blake3:0000000000000000000000000000000000000000000000000000000000000000", signed_at: "2026-08-11T00:00:00Z"}
+permit_version: '0.1'
+component_scope: {criticality: high, environment: test, owner: nazelo-ci, trust_tier: 1}
+intent_profile:
+  usage_contracts:
+  - {name: local-probe, target: __TARGET__, purpose: ci-deterministic-probe, data_class: public, allowed_methods: [CONNECT, GET], max_payload_kb: 64}
+policy_identity: {signer_id: nazelo-ci-signer, trust_anchor: nazelo-ci-root}
+runtime_capabilities: {network_egress: {default_policy: DENY}}
+runtime_identity: {runtime_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", runtime_type: python, runtime_version: '3.12', sandbox: nazelo}
+workload_identity: {code_digest: "__CODE_DIGEST__", config_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", dependency_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", model_digest: "blake3:0000000000000000000000000000000000000000000000000000000000000000", service_name: nazelo-ci}

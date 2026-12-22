@@ -1,0 +1,46 @@
+# naZelo Trust conclusive-test permit (draft — signed by `pimatika sign-permit`).
+# ONE contract: example.com for a network probe. Everything else is, by
+# construction, not declared — default_policy DENY.
+#
+# TEST FIXTURE. code_digest is the digest of probe.py (`pimatika-cli digest-path
+# probe.py`), which `nazelo-trust run --code probe.py` compares before the run
+# starts. The other *_digest fields are all-zero placeholders: a production permit
+# carries the true ones (from the build).
+attestation_proof:
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  evidence_ref: nazelo-trust-conclusive
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-08-11T00:00:00Z
+permit_version: '0.1'
+component_scope:
+  criticality: high
+  environment: test
+  owner: nazelo-trust
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - CONNECT
+    - GET
+    data_class: public
+    max_payload_kb: 64
+    name: probe-example
+    purpose: conclusive-network-probe
+    target: https://example.com
+policy_identity:
+  signer_id: nazelo-trust-signer
+  trust_anchor: nazelo-trust-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:da336e0947d3a5276a0f3df58d97a3ea17a999b7d92c1d4eb5cbd3c4a2bcb5c6
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: nazelo-trust-conclusive
