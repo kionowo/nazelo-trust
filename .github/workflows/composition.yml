@@ -49,7 +49,7 @@ jobs:
       # repository stores nothing.
       - name: A token that expires in an hour
         id: token
-        uses: actions/create-github-app-token@a8d616148505b5069dccd32f177bb87d7f39123b # v2.1.4
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v2.1.4
         with:
           app-id: ${{ secrets.GUARD_APP_ID }}
           private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
@@ -74,13 +74,13 @@ jobs:
           git config --global url."https://x-access-token:${{ steps.token.outputs.token }}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
           echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             _LITATOLI/litatoli
