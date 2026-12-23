@@ -33,7 +33,7 @@ from .evidence import (
 # Backends whose isolation boundary does NOT rest on a privileged host setup
 # (the VM is the boundary). Only these can reach the Attested-grade posture.
 # "sandbox_tl4" is the real Firecracker/MicroVM backend name (backends.py), and
-# "sandbox_ot_v2" the critical-domain one (nazelo-critical's
+# "sandbox_ot_v2" the critical-domain one (naZelo Critical's
 # FirecrackerOTBackend: a simulated peer beside a Firecracker guest).
 # "microvm"/"firecracker" are kept as aliases so a caller using the generic
 # name is not silently denied the grade.

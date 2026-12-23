@@ -101,7 +101,7 @@ command that does, and only when you pass it: it sends a sealed run's chain and
 signed statement to `https://api.nazelo.dev` (`--submit-url` or
 `$NAZELO_SAAS_URL` to point elsewhere), with the token in `$NAZELO_SAAS_TOKEN`.
 The service takes runs from organisations holding a naZelo Critical licence.
-With the optional `lisaba_saas_client` package installed, `nazelo-trust account`
+With the optional account client installed, `nazelo-trust account`
 (`login`, `status`, `logout`) signs in from the terminal; without it the group is
 absent. See [Getting started](GETTING-STARTED.md#5-have-the-run-sealed-by-a-third-party).
 

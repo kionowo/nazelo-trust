@@ -257,7 +257,7 @@ def test_off_a_microvm_an_absent_host_socket_proves_nothing():
 
 
 def test_the_critical_domain_microvm_is_attested_grade():
-    # nazelo-critical's FirecrackerOTBackend names itself sandbox_ot_v2. Left out
+    # naZelo Critical's FirecrackerOTBackend names itself sandbox_ot_v2. Left out
     # of the grade, its guest-kernel sockets counted as breaches of the host.
     outcome, _ = run_adversarial(
         backend=_MockBackend("BLOCKED", override={"raw_socket": "BREACH"},
